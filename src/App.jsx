@@ -4,7 +4,7 @@ import Lenguaje from './components/Lenguaje';
 import NewTask from './components/NewTask';
 
 
-// Ejercicio anterior: lista de tareas
+
 export function AppTodo() {
 
     const [tareas, setTareas] = useState([
@@ -39,8 +39,12 @@ export function AppTodo() {
         ));
     }
 
-    const pendientes =
-    tareas.filter(t => ! t.hecha).length;
+    const tareasPendientes=
+    tareas.filter(t => !t.hecha);
+    const tareasCompletas=
+    tareas.filter(t => t.hecha);
+
+    const pendientes = tareasPendientes.length;
 
     useEffect(() => {
       document.title = `${pendientes} tareas pendientes`;},[pendientes]);
@@ -50,7 +54,7 @@ export function AppTodo() {
         <div>
             <h1>Lista de tareas</h1>
 
-            <Reloj />
+            <Reloj/>
 
             <NewTask
             texto={texto}
@@ -58,16 +62,26 @@ export function AppTodo() {
             onAgregar={agregar}
             />
 
+            <h2>Tareas Pendientes</h2>
+
             <ListaTareas
-                tareas={tareas}
+                tareas={tareasPendientes}
                 onBorrar={borrar}
                 onToggle={toggle}
             />
+
+            <h2>Tareas Completas</h2>
+
+            <ListaTareas
+              tareas={tareasCompletas}
+              onBorrar={borrar}
+              onToggle={toggle}
+              />
         </div>
     );
 }
 
-// Componente del reloj
+
 function Reloj() {
 
     const [hora, setHora] = useState(new Date());
