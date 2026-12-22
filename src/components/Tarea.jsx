@@ -1,15 +1,20 @@
-import {useState} from 'react';
+function Tarea({ tarea, onBorrar, onToggle }) {
 
-function Tarea ({tarea}){
-    const [hecha,sethecha]=useState(tarea.hecha);
-
-    return(
+    return (
         <li>
-            <span className={hecha ? 'tachado':''}>{tarea.texto}</span>
+            <input
+                type="checkbox"
+                checked={tarea.hecha}
+                onChange={onToggle}
+            />
 
-            <button onClick={()=> sethecha(!hecha)}>
-                {hecha ? 'Desmarcar' : 'Completar'}
-                </button>
+            <span className={tarea.hecha ? 'tachado' : ''}>
+                {tarea.texto}
+            </span>
+
+            <button onClick={onBorrar}>
+                Borrar
+            </button>
         </li>
     );
 }

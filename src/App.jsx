@@ -1,20 +1,146 @@
+import { useState, useEffect } from 'react';
 import ListaTareas from './components/ListaTareas';
+import Lenguaje from './components/Lenguaje';
+import NewTask from './components/NewTask';
 
-function app(){
-  const tareas = [
-    {id:1,texto:"Estudiar",hecha:false},
-    {id:2,texto:"Desayunar",hecha:false},
-    {id:3,texto:"Pasear al perro",hecha:false},
-    {id:4,texto:"Arreglar la cama",hecha:false},
-    {id:5,texto:"Preparar la comida",hecha:false}
-  ]
 
-  return(
-    <div>
-<h1>To do list</h1>
-<ListaTareas tareas={tareas}/>
-    </div>
-  );
+// Ejercicio anterior: lista de tareas
+export function AppTodo() {
+
+    const [tareas, setTareas] = useState([
+        { id: 1, texto: "Estudiar React", hecha: false },
+        { id: 2, texto: "Practicar JavaScript", hecha: false },
+        { id: 3, texto: "Terminar el proyecto", hecha: false },
+        { id: 4, texto: "Leer un libro", hecha: false },
+        { id: 5, texto: "Hacer ejercicio", hecha: false }
+    ]);
+
+    const [texto, setTexto] = useState('');
+
+    function agregar() {
+        if (texto.trim() === '') return;
+
+        setTareas([...tareas, {
+            id: Date.now(),
+            texto: texto,
+            hecha: false
+        }]);
+
+        setTexto('');
+    }
+
+    function borrar(id) {
+        setTareas(tareas.filter(t => t.id !== id));
+    }
+
+    function toggle(id) {
+        setTareas(tareas.map(t =>
+            t.id === id ? { ...t, hecha: !t.hecha } : t
+        ));
+    }
+
+    const pendientes =
+    tareas.filter(t => ! t.hecha).length;
+
+    useEffect(() => {
+      document.title = `${pendientes} tareas pendientes`;},[pendientes]);
+    
+
+    return (
+        <div>
+            <h1>Lista de tareas</h1>
+
+            <Reloj />
+
+            <NewTask
+            texto={texto}
+            onCambio={setTexto}
+            onAgregar={agregar}
+            />
+
+            <ListaTareas
+                tareas={tareas}
+                onBorrar={borrar}
+                onToggle={toggle}
+            />
+        </div>
+    );
 }
 
-export default app;
+// Componente del reloj
+function Reloj() {
+
+    const [hora, setHora] = useState(new Date());
+
+    useEffect(() => {
+        const id = setInterval(() => {
+            setHora(new Date());
+        }, 1000);
+
+        return () => clearInterval(id);
+    }, []);
+
+    return <p>{hora.toLocaleTimeString()}</p>;
+}
+
+// Nuevo ejercicio: lenguajes con likes
+function App() {
+
+    const [lenguajes, setLenguajes] = useState([
+        { id: 1, nombre: "Java", likes: 0 },
+        { id: 2, nombre: "Python", likes: 0 },
+        { id: 3, nombre: "JavaScript", likes: 0 }
+    ]);
+
+    function darLike(id) {
+        setLenguajes(prev =>
+            prev.map(l =>
+                l.id === id
+                    ? { ...l, likes: l.likes + 1 }
+                    : l
+            )
+        );
+    }
+
+    function reiniciar() {
+        setLenguajes(prev =>
+            prev.map(l => ({ ...l, likes: 0 }))
+        );
+    }
+
+    const total = lenguajes.reduce(
+        (suma, l) => suma + l.likes, 0
+    );
+
+    useEffect(() => {
+        document.title = `${total} likes`;
+    }, [total]);
+
+    return (
+        <div>
+            <h1>Lista de lenguajes</h1>
+
+            <ul>
+                {lenguajes.map(l => (
+                    <Lenguaje
+                        key={l.id}
+                        nombre={l.nombre}
+                        likes={l.likes}
+                        onLike={() => darLike(l.id)}
+                    />
+                ))}
+            </ul>
+
+            <button onClick={reiniciar}>Reiniciar</button>
+        </div>
+    );
+}
+
+export default function Principal() {
+
+    if (window.location.pathname === '/lenguajes') {
+        return <App />;
+    }
+
+    return <AppTodo />;
+}
