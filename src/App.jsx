@@ -1,13 +1,19 @@
 import { useState, useEffect } from 'react';
 import ListaTareas from './components/ListaTareas';
 import Lenguaje from './components/Lenguaje';
-import NewTask from './components/NewTask';
+import {useLocalStorage} from './hooks/useLocalStorage';
+import {Routes,Route,Link,useNavigate} from 'react-router-dom';
+import Detalle from './pages/Detalle';
+import Nueva from './pages/Nueva';
+import Editar from './pages/Editar'
+import Layout from './components/Layout';
+import NoEncontrado from './pages/NoEncontrado';
 
 
 
 export function AppTodo() {
 
-    const [tareas, setTareas] = useState([
+    const [tareas, setTareas] = useLocalStorage('tareas',[
         { id: 1, texto: "Estudiar React", hecha: false },
         { id: 2, texto: "Practicar JavaScript", hecha: false },
         { id: 3, texto: "Terminar el proyecto", hecha: false },
@@ -15,19 +21,20 @@ export function AppTodo() {
         { id: 5, texto: "Hacer ejercicio", hecha: false }
     ]);
 
-    const [texto, setTexto] = useState('');
+    const navigate=useNavigate();
+    
 
-    function agregar() {
-        if (texto.trim() === '') return;
+   function agregar(datos) {
+    setTareas(prev => [...prev, {
+        id: Date.now(),
+        texto: datos.texto,
+        prioridad: datos.prioridad,
+        fecha:datos.fecha,
+        hecha: false
+    }]);
 
-        setTareas([...tareas, {
-            id: Date.now(),
-            texto: texto,
-            hecha: false
-        }]);
-
-        setTexto('');
-    }
+    navigate('/');
+}
 
     function borrar(id) {
         setTareas(tareas.filter(t => t.id !== id));
@@ -37,6 +44,14 @@ export function AppTodo() {
         setTareas(tareas.map(t =>
             t.id === id ? { ...t, hecha: !t.hecha } : t
         ));
+    }
+
+    function editar (id,datos){
+        setTareas(prev => prev.map(t =>
+        t.id === id ? { ...t, ...datos } : t
+    ));
+
+    navigate (`/tareas/${id}`);
     }
 
     const tareasPendientes=
@@ -51,16 +66,15 @@ export function AppTodo() {
     
 
     return (
+        <Routes>
+
+            <Route path="/" element={
         <div>
             <h1>Lista de tareas</h1>
 
             <Reloj/>
 
-            <NewTask
-            texto={texto}
-            onCambio={setTexto}
-            onAgregar={agregar}
-            />
+            <Link to="/tareas/nueva">Nueva Tarea</Link>
 
             <h2>Tareas Pendientes</h2>
 
@@ -78,6 +92,24 @@ export function AppTodo() {
               onToggle={toggle}
               />
         </div>
+
+         }/>
+
+          <Route
+    path="/tareas/nueva"
+    element={<Nueva onAgregar={agregar} />}
+        />
+            <Route 
+                path="/tareas/:id" 
+                element={<Detalle tareas={tareas} />}
+            />
+
+         <Route
+    path="/tareas/:id/editar"
+    element={<Editar tareas={tareas} onEditar={editar} />}
+    />
+    <Route path="*" element={<NoEncontrado />} />
+        </Routes>
     );
 }
 
@@ -97,7 +129,7 @@ function Reloj() {
     return <p>{hora.toLocaleTimeString()}</p>;
 }
 
-// Nuevo ejercicio: lenguajes con likes
+
 function App() {
 
     const [lenguajes, setLenguajes] = useState([
@@ -152,9 +184,15 @@ function App() {
 
 export default function Principal() {
 
-    if (window.location.pathname === '/lenguajes') {
-        return <App />;
-    }
+    return (
+        <Routes>
+            <Route element={<Layout />}>
 
-    return <AppTodo />;
+                <Route path="/lenguajes" element={<App />} />
+
+                <Route path="/*" element={<AppTodo />} />
+
+            </Route>
+        </Routes>
+    );
 }

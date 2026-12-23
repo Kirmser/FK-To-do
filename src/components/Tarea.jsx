@@ -1,3 +1,5 @@
+import {Link} from 'react-router-dom';
+
 function Tarea({ tarea, onBorrar, onToggle }) {
 
     return (
@@ -8,9 +10,15 @@ function Tarea({ tarea, onBorrar, onToggle }) {
                 onChange={onToggle}
             />
 
-            <span className={tarea.hecha ? 'tachado' : ''}>
-                {tarea.texto}
-            </span>
+            <Link
+                to={`/tareas/${tarea.id}`}
+                className={tarea.hecha ? 'tachado' : ''}
+                >
+                    {tarea.texto}
+                </Link>
+
+            <p>Prioridad:{tarea.prioridad || 'sin prioridad'} </p>
+            <p>Fecha: {tarea.fecha || 'sin fecha'} </p>
 
             <button onClick={onBorrar}>
                 Borrar

@@ -1,17 +1,13 @@
-import { useState } from 'react';
+import {useContador} from '../hooks/useContador';
 import Tarea from './Tarea';
-import {useEffect} from 'react';
+
 
 function ListaTareas({ tareas, onBorrar, onToggle }) {
 
-    const [clics, setClics] = useState(0);
-
-    
-
-
+    const {valor:clics,sumar}=useContador();
 
     function borrar(id) {
-        setClics(clics + 1);
+        sumar();
         onBorrar(id);
     }
 
