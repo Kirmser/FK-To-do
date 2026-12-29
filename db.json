@@ -1,0 +1,55 @@
+{
+  "tareas": [
+    {
+      "id": 176649126000,
+      "texto": "crear repo",
+      "hecha": false
+    },
+    {
+      "id": 1798479045850,
+      "texto": "dormir",
+      "prioridad": "alta",
+      "fecha": "2026-12-28",
+      "hecha": false
+    },
+    {
+      "id": 1798479173742,
+      "texto": "dormir segunda parte",
+      "prioridad": "media",
+      "fecha": "2026-12-29",
+      "hecha": true
+    }
+  ],
+  "usuarios": [
+    {
+      "id": 1,
+      "nombre": "Juan",
+      "email": "juan@email.com"
+    },
+    {
+      "id": 2,
+      "nombre": "Ana",
+      "email": "ana@email.com"
+    },
+    {
+      "id": 3,
+      "nombre": "Pedro",
+      "email": "pedro@email.com"
+    },
+    {
+      "id": 1798489858221,
+      "nombre": "salado",
+      "email": "salado@email.com"
+    },
+    {
+      "id": 1798489942592,
+      "nombre": "lomas",
+      "email": "lomas@email.com"
+    },
+    {
+      "id": 1798508116755,
+      "nombre": "dasd",
+      "email": "dsasda@jasdas.com"
+    }
+  ]
+}

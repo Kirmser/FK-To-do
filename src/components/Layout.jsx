@@ -10,6 +10,8 @@ function Layout(){
                     <Link to="/tareas/nueva">Nueva tarea</Link>
                     {' | '}
                     <Link to="/lenguajes">Lenguajes</Link>
+                    {' | '}
+                    <Link to="/usuarios">Usuarios</Link>
                 </nav>
             </header>
 

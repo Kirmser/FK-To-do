@@ -1,57 +1,69 @@
 import { useState, useEffect } from 'react';
 import ListaTareas from './components/ListaTareas';
 import Lenguaje from './components/Lenguaje';
-import {useLocalStorage} from './hooks/useLocalStorage';
 import {Routes,Route,Link,useNavigate} from 'react-router-dom';
 import Detalle from './pages/Detalle';
 import Nueva from './pages/Nueva';
 import Editar from './pages/Editar'
 import Layout from './components/Layout';
 import NoEncontrado from './pages/NoEncontrado';
+import {useTareas} from './hooks/useTareas';
+import Usuarios from './pages/Usuarios';
 
 
 
 export function AppTodo() {
 
-    const [tareas, setTareas] = useLocalStorage('tareas',[
-        { id: 1, texto: "Estudiar React", hecha: false },
-        { id: 2, texto: "Practicar JavaScript", hecha: false },
-        { id: 3, texto: "Terminar el proyecto", hecha: false },
-        { id: 4, texto: "Leer un libro", hecha: false },
-        { id: 5, texto: "Hacer ejercicio", hecha: false }
-    ]);
+    const {
+    tareas,
+    cargando,
+    error,
+    agregar: crearTarea,
+    editar: editarTarea,
+    toggle: toggleTarea,
+    eliminar
+} = useTareas();
 
     const navigate=useNavigate();
     
 
-   function agregar(datos) {
-    setTareas(prev => [...prev, {
-        id: Date.now(),
-        texto: datos.texto,
-        prioridad: datos.prioridad,
-        fecha:datos.fecha,
-        hecha: false
-    }]);
-
-    navigate('/');
+   async function agregar(datos) {
+    try{
+        await crearTarea(datos);
+        navigate('/');
+        return true;
+    }catch(error){
+        console.error("Error al agregar: ",error)
+        alert("no se pudo agregar");
+        return false;
+    }
 }
 
-    function borrar(id) {
-        setTareas(tareas.filter(t => t.id !== id));
+    async function borrar(id) {
+        try{
+            await eliminar(id);
+        }catch{
+            alert ("No se puede Borrar");
+        }
     }
 
-    function toggle(id) {
-        setTareas(tareas.map(t =>
-            t.id === id ? { ...t, hecha: !t.hecha } : t
-        ));
+    async function toggle(id) {
+        try{
+            await toggleTarea(id);
+        } catch {
+            alert ("no se pudo actualizar")
+        }
     }
 
-    function editar (id,datos){
-        setTareas(prev => prev.map(t =>
-        t.id === id ? { ...t, ...datos } : t
-    ));
-
-    navigate (`/tareas/${id}`);
+    async function editar (id,datos){
+        try{
+            await editarTarea(id,datos);
+            navigate(`/tareas/${id}`);
+            return true;
+        } catch{
+            alert ("no se pudo editar");
+            return false;
+        }
     }
 
     const tareasPendientes=
@@ -63,7 +75,9 @@ export function AppTodo() {
 
     useEffect(() => {
       document.title = `${pendientes} tareas pendientes`;},[pendientes]);
-    
+
+    if (cargando) return <p>Cargando...</p>;
+    if (error) return <p>{error}</p>;
 
     return (
         <Routes>
@@ -189,7 +203,7 @@ export default function Principal() {
             <Route element={<Layout />}>
 
                 <Route path="/lenguajes" element={<App />} />
-
+                <Route path="/usuarios" element={<Usuarios />} />
                 <Route path="/*" element={<AppTodo />} />
 
             </Route>

@@ -18,7 +18,7 @@ function FormTarea({inicial = {},onGuardar,textoBoton="Guardar"}) {
     }));
 }
 
-    function enviar(e){
+   async function enviar(e){
         e.preventDefault();
 
         const limpio = form.texto.trim();
@@ -33,10 +33,12 @@ function FormTarea({inicial = {},onGuardar,textoBoton="Guardar"}) {
 
         setError('');
 
-        onGuardar({
+        const guardado = await onGuardar({
             ...form,
             texto:limpio
         });
+
+        if(guardado === false) return;
 
         setForm({
             texto: '',
